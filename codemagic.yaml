@@ -10,16 +10,23 @@ workflows:
     scripts:
       - name: Verify project files
         script: |
+          echo "Checking project directory..."
+          pwd
+          ls -la
           cd BallDirection-Professional-Phase1/BallDirection
+          echo "Checking Gradle files..."
           test -f settings.gradle
+          test -f build.gradle
           test -f app/build.gradle
           test -f app/src/main/AndroidManifest.xml
+          echo "Project files OK"
           gradle --version
 
       - name: Build Android APK
         script: |
           cd BallDirection-Professional-Phase1/BallDirection
-          gradle --no-daemon --stacktrace clean assembleDebug
+          echo "Starting Gradle build..."
+          gradle --no-daemon --stacktrace --info clean assembleDebug
 
     artifacts:
       - BallDirection-Professional-Phase1/BallDirection/app/build/outputs/apk/debug/*.apk
