@@ -8,33 +8,20 @@ workflows:
       java: 17
 
     scripts:
-      - name: Find and Build Android Project
+      - name: Extract Project ZIP
         script: |
           set -e
+          echo "Extracting project..."
+          unzip -o BallDirection-Professional-Phase1.zip -d extracted
+          echo "Checking project..."
+          ls -la extracted/BallDirection
 
-          echo "Searching for Android Gradle project..."
-
-          SETTINGS_FILE=$(find . -type f \( -name settings.gradle -o -name settings.gradle.kts \) -not -path '*/.gradle/*' -not -path '*/build/*' -print -quit)
-
-          if [ -z "$SETTINGS_FILE" ]; then
-            echo "ERROR: Gradle settings file not found!"
-            find . -maxdepth 5 -type f
-            exit 1
-          fi
-
-          PROJECT_DIR=$(dirname "$SETTINGS_FILE")
-
-          echo "Project found at: $PROJECT_DIR"
-
-          cd "$PROJECT_DIR"
-
-          test -f app/build.gradle
-          test -f app/src/main/AndroidManifest.xml
-
-          echo "Starting APK build..."
+      - name: Build Android APK
+        script: |
+          set -e
+          cd extracted/BallDirection
+          echo "Building BallDirection..."
           gradle --no-daemon --stacktrace clean assembleDebug
 
-          echo "Build completed!"
-
     artifacts:
-      - "**/app/build/outputs/apk/debug/*.apk"
+      - extracted/BallDirection/app/build/outputs/apk/debug/*.apk
