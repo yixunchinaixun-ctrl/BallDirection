@@ -1,0 +1,22 @@
+
+workflows:
+  android-build:
+    name: BallDirection APK
+    max_build_duration: 30
+
+    environment:
+      java: 17
+
+    scripts:
+      - name: Extract project
+        script: |
+          mkdir -p source
+          unzip -o BallDirection-Starter.zip -d source
+
+      - name: Build Android APK
+        script: |
+          cd source
+          gradle --no-daemon assembleDebug
+
+    artifacts:
+      - source/app/build/outputs/apk/debug/*.apk
