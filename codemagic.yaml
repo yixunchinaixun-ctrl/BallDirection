@@ -8,25 +8,33 @@ workflows:
       java: 17
 
     scripts:
-      - name: Verify project files
+      - name: Find and Build Android Project
         script: |
-          echo "Checking project directory..."
-          pwd
-          ls -la
-          cd BallDirection-Professional-Phase1/BallDirection
-          echo "Checking Gradle files..."
-          test -f settings.gradle
-          test -f build.gradle
+          set -e
+
+          echo "Searching for Android Gradle project..."
+
+          SETTINGS_FILE=$(find . -type f \( -name settings.gradle -o -name settings.gradle.kts \) -not -path '*/.gradle/*' -not -path '*/build/*' -print -quit)
+
+          if [ -z "$SETTINGS_FILE" ]; then
+            echo "ERROR: Gradle settings file not found!"
+            find . -maxdepth 5 -type f
+            exit 1
+          fi
+
+          PROJECT_DIR=$(dirname "$SETTINGS_FILE")
+
+          echo "Project found at: $PROJECT_DIR"
+
+          cd "$PROJECT_DIR"
+
           test -f app/build.gradle
           test -f app/src/main/AndroidManifest.xml
-          echo "Project files OK"
-          gradle --version
 
-      - name: Build Android APK
-        script: |
-          cd BallDirection-Professional-Phase1/BallDirection
-          echo "Starting Gradle build..."
-          gradle --no-daemon --stacktrace --info clean assembleDebug
+          echo "Starting APK build..."
+          gradle --no-daemon --stacktrace clean assembleDebug
+
+          echo "Build completed!"
 
     artifacts:
-      - BallDirection-Professional-Phase1/BallDirection/app/build/outputs/apk/debug/*.apk
+      - "**/app/build/outputs/apk/debug/*.apk"
