@@ -1,0 +1,32 @@
+workflows:
+  android-build:
+    name: 8 Ball Pool Bot APK
+    max_build_duration: 60
+
+    environment:
+      java: 17
+
+    scripts:
+      - name: Extract Project ZIP
+        script: |
+          set -e
+          echo "Extracting 8 Ball Pool Bot..."
+          unzip -o 8BallPoolBot_Android_Lite.zip -d extracted
+
+          PROJECT_DIR="extracted/8BallPoolBot_Android_Lite_REVISED"
+
+          echo "Checking Android project..."
+          ls -la "$PROJECT_DIR"
+
+          test -f "$PROJECT_DIR/settings.gradle"
+          test -f "$PROJECT_DIR/app/build.gradle"
+          test -f "$PROJECT_DIR/app/src/main/AndroidManifest.xml"
+
+      - name: Build Android APK
+        script: |
+          set -e
+          cd extracted/8BallPoolBot_Android_Lite_REVISED
+          gradle --no-daemon --stacktrace clean assembleDebug
+
+    artifacts:
+      - extracted/8BallPoolBot_Android_Lite_REVISED/app/build/outputs/apk/debug/*.apk
